@@ -1,0 +1,48 @@
+{
+  "tip_id": "tip_2025072002_8841203_01",
+  "business_id": "biz_8841203",
+  "trace_id": "trg_7a1c9e",
+  "prompt_version": "coaching_prompt_v14",
+  "model": "claude-3-5-sonnet-2024-10-22",
+  "checks": [
+    {
+      "check": "pii_pci_leakage",
+      "method": "regex + Comprehend PII re-scan on output text",
+      "result": "PASS",
+      "detail": "No account numbers, names, or addresses detected in output"
+    },
+    {
+      "check": "numeric_grounding",
+      "method": "extract all numbers/dates from output, diff against injected variables",
+      "result": "PASS",
+      "detail": "Matched: ['August 7th' -> breach_date, '2%' -> discount_pct]. No unmatched numbers found."
+    },
+    {
+      "check": "directive_language",
+      "method": "rule-based phrase matcher + fine-tuned tone classifier",
+      "result": "PASS",
+      "detail": "No banned directive phrases detected (score 0.04, threshold 0.5)"
+    },
+    {
+      "check": "alarmist_tone",
+      "method": "fine-tuned tone classifier",
+      "result": "PASS",
+      "detail": "Alarmism score 0.12 (threshold 0.6)"
+    },
+    {
+      "check": "compliance_disclaimer",
+      "method": "rule-based",
+      "result": "PASS",
+      "detail": "Not classified as personalized financial advice; no disclaimer required for this tip type"
+    },
+    {
+      "check": "confidence_threshold",
+      "method": "upstream model confidence score",
+      "result": "PASS",
+      "detail": "confidence=0.91, min_threshold=0.65"
+    }
+  ],
+  "final_decision": "APPROVED_FOR_DELIVERY",
+  "evaluated_at": "2025-07-20T02:14:33Z",
+  "eval_latency_ms": 412
+}

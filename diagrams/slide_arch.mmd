@@ -1,0 +1,14 @@
+flowchart LR
+    A[Bank Feeds /<br/>Accounting APIs] --> B[Ingestion<br/>Lambda + MWAA]
+    B --> C[(S3 Data Lake<br/>Raw -> Curated)]
+    C --> D[Feature Engineering<br/>Glue + Feature Store]
+    D --> E[Forecasting: Prophet /<br/>DeepAR / LightGBM / Heuristics]
+    D --> F[Pattern & Anomaly<br/>Detection]
+    E --> T[Trigger<br/>Extraction]
+    F --> T
+    T --> G[Coaching Insight<br/>Generator: LLM]
+    G --> GR{{Guardrail Check}}
+    GR -->|pass| H[App / Notifications]
+    H --> I[User Feedback]
+    I --> C
+    GR -.-> M[Monitoring:<br/>CloudWatch / Model Monitor / QuickSight]

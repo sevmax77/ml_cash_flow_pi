@@ -1,0 +1,15 @@
+flowchart LR
+    A[Bank Feeds /<br/>Accounting APIs] --> B[Ingestion<br/>Lambda + MWAA]
+    B --> C[(S3 Data Lake<br/>Raw -> Curated)]
+    C --> D[Feature Engineering<br/>Glue + Feature Store]
+    D --> E[Forecasting: Prophet Seasonality /<br/>DeepAR Payment Latency / LightGBM /<br/>Heuristics for Fixed Costs]
+    D --> F[Pattern & Anomaly<br/>Detection]
+    E --> T[Structured Trigger<br/>Extraction]
+    F --> T
+    T --> G[Coaching Insight Generator<br/>Hosted LLM, Injected Variables]
+    G --> GR{{Guardrail Check<br/>PII scrub, grounding, hedged<br/>language, compliance/tone}}
+    GR -->|pass| H[App / Notifications]
+    GR -.->|fail| I2[Human Review /<br/>Suppress Tip]
+    H --> I[User Feedback]
+    I --> C
+    GR -.-> M[Monitoring:<br/>CloudWatch, Model Monitor,<br/>QuickSight]

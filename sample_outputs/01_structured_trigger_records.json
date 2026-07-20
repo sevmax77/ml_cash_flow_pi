@@ -1,0 +1,61 @@
+{
+  "business_id": "biz_8841203",
+  "business_name_token": "TOKEN_BIZ_NAME_9f3a",
+  "forecast_run_id": "run_2025-07-20T02-00-00Z",
+  "generated_at": "2025-07-20T02:14:31Z",
+  "triggers": [
+    {
+      "trigger_type": "deficit_warning",
+      "severity": "high",
+      "confidence": 0.91,
+      "metrics": {
+        "days_until_breach": 18,
+        "breach_date": "2025-08-07",
+        "required_buffer_usd": 8000,
+        "projected_balance_at_breach_usd": 7410,
+        "primary_driver": "client_payment_latency",
+        "driver_entity_token": "TOKEN_CLIENT_X_2c91"
+      },
+      "source_models": ["deepar_payment_latency_v3", "prophet_revenue_seasonality_v5"],
+      "trace_id": "trg_7a1c9e"
+    },
+    {
+      "trigger_type": "concentration_risk",
+      "severity": "medium",
+      "confidence": 0.86,
+      "metrics": {
+        "pct_of_projected_cash_from_single_client": 0.60,
+        "client_entity_token": "TOKEN_CLIENT_X_2c91",
+        "projection_window_days": 30
+      },
+      "source_models": ["rules_pattern_engine_v2"],
+      "trace_id": "trg_7a1c9f"
+    },
+    {
+      "trigger_type": "receivable_latency",
+      "severity": "medium",
+      "confidence": 0.92,
+      "metrics": {
+        "client_entity_token": "TOKEN_CLIENT_X_2c91",
+        "predicted_late_days": 14,
+        "historical_late_rate_pct": 68,
+        "invoice_amount_usd": 12400
+      },
+      "source_models": ["deepar_payment_latency_v3"],
+      "trace_id": "trg_7a1ca0"
+    },
+    {
+      "trigger_type": "surplus_opportunity",
+      "severity": "low",
+      "confidence": 0.79,
+      "metrics": {
+        "surplus_amount_usd": 45000,
+        "idle_period_days": 60,
+        "window_start": "2025-08-15",
+        "window_end": "2025-10-14"
+      },
+      "source_models": ["prophet_revenue_seasonality_v5"],
+      "trace_id": "trg_7a1ca1"
+    }
+  ]
+}

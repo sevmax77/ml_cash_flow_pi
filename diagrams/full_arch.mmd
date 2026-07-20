@@ -1,0 +1,89 @@
+flowchart TB
+    subgraph Sources["Data Sources"]
+        A1[Bank Feeds / Plaid]
+        A2[Accounting Software APIs<br/>Xero, QuickBooks]
+        A3[First-Party App Data]
+    end
+
+    subgraph Ingestion["Data Ingestion"]
+        B1[API Gateway + Lambda<br/>Webhook Receivers]
+        B2[Amazon MSK / Kinesis<br/>Streaming Ingestion]
+        B3[Managed Airflow MWAA<br/>Scheduled Batch Pulls]
+    end
+
+    subgraph Storage["Storage Layer"]
+        C1[(S3 Raw Zone<br/>Data Lake)]
+        C2[(S3 Curated Zone<br/>Parquet, Partitioned)]
+        C3[(Feature Store<br/>SageMaker Feature Store)]
+    end
+
+    subgraph Processing["Preprocessing & Feature Engineering"]
+        D0[PII/PCI Detection & Tokenization<br/>Comprehend / Macie]
+        D1[AWS Glue / EMR Spark Jobs<br/>Cleaning, Dedup, Categorization]
+        D2[Feature Engineering<br/>Rolling Balances, Seasonality,<br/>Burn Rate, Volatility]
+    end
+
+    subgraph Modeling["Model Training & Forecasting (multi-tier)"]
+        E1a[Prophet<br/>Seasonal Revenue Baseline]
+        E1b[DeepAR-style Model<br/>Per-Client Payment Latency]
+        E1c[LightGBM<br/>Tactical / Classification]
+        E1d[Deterministic Heuristics<br/>Payroll, Tax, Rent - No ML]
+        E2[SageMaker Model Registry]
+        E3[Rules & Pattern Engine<br/>Anomaly & Trend Detection]
+    end
+
+    subgraph Serving["Serving Layer"]
+        F1[SageMaker Endpoint / Batch Transform<br/>Forecast Generation]
+        F1T[Structured Trigger Extraction<br/>Anonymized Anomaly/Opportunity Records]
+        F2[Coaching Insight Generator<br/>Hosted LLM + Strict System Prompt<br/>Variables Injected, No Raw Time-Series]
+        F2G{{Guardrail Check<br/>PII/PCI Scrub, Grounding,<br/>Hedged Language, Compliance & Tone}}
+        F3[Insights API<br/>API Gateway + Lambda]
+    end
+
+    subgraph AppLayer["Client Delivery"]
+        G1[Mobile / Web App]
+        G2[Push Notifications / Email Digest]
+    end
+
+    subgraph Monitoring["Monitoring & Observability"]
+        H1[CloudWatch Metrics & Alarms]
+        H2[SageMaker Model Monitor<br/>Data & Concept Drift]
+        H3[Business KPI Dashboards<br/>QuickSight]
+        H4[Feedback Loop<br/>User Actions -> Retraining Signal]
+    end
+
+    A1 --> B1
+    A2 --> B3
+    A3 --> B2
+    B1 --> C1
+    B2 --> C1
+    B3 --> C1
+    C1 --> D0
+    D0 --> D1
+    D1 --> C2
+    C2 --> D2
+    D2 --> C3
+    C3 --> E1a
+    C3 --> E1b
+    C3 --> E1c
+    C3 --> E3
+    E1d --> E2
+    E1a --> E2
+    E1b --> E2
+    E1c --> E2
+    E2 --> F1
+    E3 --> F1T
+    F1 --> F1T
+    F1T --> F2
+    F2 --> F2G
+    F2G -->|pass| F3
+    F2G -.->|fail/flag<br/>human review| H4
+    F3 --> G1
+    F3 --> G2
+    G1 --> H4
+    H4 --> C1
+    F1 --> H2
+    F3 --> H1
+    F2G --> H1
+    H1 --> H3
+    H2 --> H3
